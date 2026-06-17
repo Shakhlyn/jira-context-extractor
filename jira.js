@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
-require("dotenv").config();
+require("dotenv").config({ path: require("path").join(__dirname, ".env") });
+
 const https = require("https");
 const fs = require("fs");
 const path = require("path");
@@ -251,6 +252,14 @@ async function main() {
   const output = lines.join("\n");
   console.log("\n" + output);
 
+  console.log(`\n📋 Writing text to file...`);
+
+  // Writing context to file in cwd
+  const outputFile = path.join(process.cwd(), `${issueKey}.txt`);
+  fs.writeFileSync(outputFile, output, "utf8");
+  console.log(`📄 Context saved to: ${outputFile}`);
+
+
   const { exec } = require("child_process");
   const clipCmd = process.platform === "darwin"
     ? `echo ${JSON.stringify(output)} | pbcopy`
@@ -259,7 +268,7 @@ async function main() {
   exec(clipCmd, (err) => {
     if (!err) console.log("📋 Text copied to clipboard!");
     if (mediaNodes.length > 0) {
-      console.log(`💡 Tip: Attach the images from ./${issueKey}-images/ when pasting into Claude.`);
+      console.log(`💡 Tip: Attach the images from ./${issueKey}-images/.`);
     }
   });
 }
